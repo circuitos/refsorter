@@ -296,7 +296,7 @@ def undo_sort(lib_root, catalog, rebuild):
 # ------------------------------------------------------------------ interactive flow
 
 
-def run_sort(lib_root, scan_root, catalog, recurse, rebuild):
+def run_sort(lib_root, scan_root, catalog, recurse, rebuild, lookup_fn=None):
     """Menu option 5: artist index -> plan -> confirm -> apply."""
     lib_root, scan_root = Path(lib_root), Path(scan_root)
 
@@ -321,7 +321,7 @@ def run_sort(lib_root, scan_root, catalog, recurse, rebuild):
         print("  (Uncertain attributions are listed in %s.)" % os.path.join(DB_DIR, "review_queue.csv"))
         return
 
-    roster = ensure_artists(lib_root, raws, folder_hints(lib_root))
+    roster = ensure_artists(lib_root, raws, folder_hints(lib_root), lookup_fn=lookup_fn)
     if roster is None:
         return
 

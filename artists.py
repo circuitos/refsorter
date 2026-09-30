@@ -160,28 +160,31 @@ def _entry_from(e):
             "bio": str(e.get("bio") or ""), "wiki": str(e.get("wiki") or "")}
 
 
-def ensure_artists(lib_root, raw_names, hints):
+def ensure_artists(lib_root, raw_names, hints, lookup_fn=None):
     """Return the database covering every raw name, calling the API only for
     names it has never seen (plus old entries that predate the bio fields).
     Hand-edited values win: lookups only fill fields that are still empty.
-    Returns None when a lookup is needed but no API key is available."""
+    Supply lookup_fn(names, hints) for a non-API transport; it never falls back
+    to the API. Returns None when a lookup is needed but no transport/key is available."""
     db = load_artists(lib_root)
     unknown = {n for n in raw_names if n and norm(n) not in db["aliases"]}
     stale = {c for c, e in db["artists"].items() if "bio" not in e}
     lookup = sorted(unknown | stale)
     if not lookup:
         return db
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    if lookup_fn is None and not os.environ.get("ANTHROPIC_API_KEY"):
         print("\n  %d painter(s) need a one-time artist-index lookup (canonical name," % len(lookup))
         print("  years, bio), which takes one tiny text-only API call.")
         print("  Set ANTHROPIC_API_KEY first, then run this again.")
         return None
-    print("  Looking up %d painter(s) for the artist index (text-only, ~a cent)..." % len(lookup))
+    print("  Looking up %d painter(s) for the artist index..." % len(lookup))
     got = {}
-    for e in _artist_call(lookup, hints):
+    for e in (lookup_fn or _artist_call)(lookup, hints):
         if isinstance(e, dict) and e.get("raw"):
             got[e["raw"]] = e
     for raw in lookup:
+        if raw not in got:
+            continue  # Missing responses must remain eligible for the next run.
         e = got.get(raw, {})
         canonical = str(e.get("canonical") or raw).strip() or raw
         new = _entry_from(e)

@@ -26,3 +26,7 @@ dist/
 
 __pycache__/
 *.pyc
+
+# Local browser sessions contain login credentials.
+.browser-profiles/
+.venv/

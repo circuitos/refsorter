@@ -10,6 +10,7 @@ to the Desktop and run directly:
 """
 
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,7 +21,7 @@ SPLICE_COMMENT = (
     "# Imported below the settings on purpose: make_standalone.py splices each\n"
     "# module's source in at its import line, keeping the config at the top.\n"
 )
-_LOCAL_IMPORT = re.compile(r"^from (record_schema|cleaning|artists|viewer|sorter) import .*\n", re.M)
+_LOCAL_IMPORT = re.compile(r"^from (record_schema|cleaning|artists|viewer|sorter|catalog_refs|browser_session) import (?:\([^)]*\)|[^\n]*)\n", re.M)
 _DOCSTRING = re.compile(r'\A("""|\'\'\')(?s:.*?)\1\n+')
 
 
@@ -37,6 +38,8 @@ def banner(label):
 
 
 def main():
+    sessions = "--sessions" in sys.argv[1:]
+    output = OUT.with_name("catalog_sessions.py") if sessions else OUT
     template = (HERE / "templates" / "wiki.html").read_text(encoding="utf-8")
     if '"""' in template or template.endswith("\\"):
         raise SystemExit("templates/wiki.html cannot be inlined as a raw triple-quoted string.")
@@ -59,10 +62,15 @@ def main():
             raise SystemExit("expected exactly one line %r in catalog_refs.py" % line)
         out = out.replace(line, body + "\n\n")
 
-    OUT.parent.mkdir(exist_ok=True)
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+    if sessions:
+        out = out.rsplit('if __name__ == "__main__":', 1)[0]
+        out += banner("browser session transport") + module_body("browser_session") + "\n\n"
+        out += banner("browser session menu") + module_body("catalog_sessions") + "\n"
+
+    output.parent.mkdir(exist_ok=True)
+    with open(output, "w", encoding="utf-8", newline="\n") as f:
         f.write(out)
-    print("wrote %s (%d lines)" % (OUT.relative_to(HERE), out.count("\n")))
+    print("wrote %s (%d lines)" % (output.relative_to(HERE), out.count("\n")))
 
 
 if __name__ == "__main__":

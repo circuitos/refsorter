@@ -1,5 +1,120 @@
 # refsorter
 
+## Nueva variante: sesiones de Claude y ChatGPT, sin API
+
+La rama `codex/chat-sessions` incorpora **`catalog_sessions.py`**, una entrada
+independiente que utiliza el chat del navegador para catalogar imágenes y
+completar el índice de pintores. No necesita claves API ni el paquete Anthropic.
+El programa original `catalog_refs.py` mantiene su funcionamiento por API.
+
+**Estado: experimental.** La automatización depende de la interfaz de cada web;
+sus selectores iniciales no están verificados contra una cuenta real. Las pruebas
+de navegador usan páginas simuladas locales. Las condiciones de
+[Anthropic](https://www.anthropic.com/legal/consumer-terms) restringen el acceso
+automatizado salvo autorización expresa, y las de
+[OpenAI](https://openai.com/policies/row-terms-of-use/) restringen la extracción
+automática de respuestas. Esta variante no es una integración oficial ni una
+garantía de que ambos servicios permitan ejecutarla con tu cuenta. Usa las
+condiciones aplicables a tu cuenta como referencia antes de ejecutarla.
+
+### Instalación y uso en Windows
+
+Necesitas **Python 3.10 o posterior** y Chrome o Edge. Desde esta carpeta:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-sessions.txt
+.\.venv\Scripts\python.exe catalog_sessions.py --provider chatgpt
+# Para Claude:
+.\.venv\Scripts\python.exe catalog_sessions.py --provider claude
+# Para Edge, una carpeta concreta y diez imágenes como máximo:
+.\.venv\Scripts\python.exe catalog_sessions.py "F:\Mis referencias" --provider claude --browser msedge --limit 10
+```
+
+1. Selecciona la biblioteca y la opción del menú.
+2. Se abre un navegador con un **perfil dedicado**. Inicia sesión normalmente
+   la primera vez; después se conserva. Selecciona el modelo en la web y vuelve
+   a la consola para continuar. No copia la sesión de tu Chrome habitual.
+3. El programa abre un chat nuevo por imagen, adjunta una copia JPEG reducida,
+   envía las instrucciones y valida la respuesta JSON. Guarda cada resultado.
+4. Ejecuta la opción 3 para completar el índice de pintores. La opción 5 también
+   consulta el chat si faltan pintores antes de mostrar el plan de organización.
+
+El menú permite catalogar, completar pintores, regenerar el visor, organizar
+carpetas y deshacer la última organización. Visor, CSV y organización conservan
+el formato de las bibliotecas existentes. Los originales no se modifican al
+catalogar. La organización muestra un plan y pide confirmación antes de mover.
+
+Por defecto procesa **5 imágenes** por ejecución; `--limit 0` procesa todas las
+pendientes. No cambia el modelo automáticamente: usa la selección que conserve
+la web al abrir chats nuevos. La procedencia registra el proveedor y la sesión
+web, sin inventar un identificador de modelo. Consume los límites normales de
+tu cuenta; no proporciona uso ilimitado ni el precio/descuento de la API Batch.
+
+### Interrupciones y cambios en la web
+
+Los resultados confirmados están en `_database/catalog.json`; el trabajo en
+curso queda en `_database/.session_chatgpt.json` o `.session_claude.json`.
+Al volver a ejecutar con el mismo proveedor, se recupera primero ese trabajo.
+Si se interrumpió antes de guardar la URL del chat, pide que la pegues desde el
+historial. **No reenvía automáticamente una solicitud de estado incierto.**
+Si el archivo original cambió o se movió mientras estaba pendiente, detente y
+revisa el chat antes de descartar el trabajo.
+
+Ante una sesión caducada, límite de uso, respuesta incompleta o cambio de
+interfaz, se detiene como máximo al vencer `--timeout` (300 segundos por defecto).
+Corrige la situación en la web y vuelve a ejecutar. No incorpora resolución de
+CAPTCHA, evasión de límites, extracción de cookies ni endpoints privados.
+`Ctrl+C` conserva los resultados. El cierre también regenera el visor con lo
+que se haya guardado. No ejecutes dos procesos sobre la misma biblioteca a la vez.
+
+Para abandonar expresamente una solicitud pendiente, revisa antes su chat y
+ejecuta con `--discard-pending`; pide confirmación y el siguiente intento puede
+generar una segunda respuesta en otro chat.
+
+Los selectores se pueden adaptar sin tocar el código con `--selectors archivo.json`:
+
+```json
+{
+  "claude": {
+    "editor": "div.ProseMirror[contenteditable='true']",
+    "send": "button[aria-label='Send message']",
+    "response": ".font-claude-response"
+  }
+}
+```
+
+Las claves admitidas son `editor`, `upload`, `attachment`, `upload_busy`, `send`,
+`response` y `stop`. Usa los selectores de la interfaz que ves en tu navegador;
+no elimines la comprobación de adjuntos para forzar el envío de imágenes.
+
+En Windows, el perfil se guarda fuera del repositorio en
+`%LOCALAPPDATA%\refsorter\browser-profiles\<proveedor>`. Contiene tu sesión:
+no lo compartas ni lo añadas a Git. `--profile-dir` permite elegir otro directorio
+**dedicado y vacío al primer uso**. Cierra la otra instancia si indica que está
+ocupado. Para Chromium: `python -m playwright install chromium` y
+`--browser chromium`; Chrome/Edge instalados no necesitan esa descarga.
+
+### Versión de un solo archivo y pruebas
+
+```powershell
+.\.venv\Scripts\python.exe make_standalone.py --sessions
+.\.venv\Scripts\python.exe dist\catalog_sessions.py --help
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe tests\browser_smoke.py
+```
+
+`dist/catalog_sessions.py` se puede copiar a otra carpeta; sigue necesitando
+las dependencias de `requirements-sessions.txt` y el navegador instalado.
+Las pruebas cubren guardado parcial, recuperación sin reenvío, respuestas
+inválidas, conservación de originales e índice de pintores sin llamadas API.
+La prueba de navegador usa Chrome sin sesión y sustituye las dos webs por
+páginas de prueba locales: no sube imágenes ni contacta con Claude/ChatGPT.
+
+---
+
+## Versión original por API
+
 Contextualises a folder of painter reference images. Point it at your library
 and it identifies each work with Claude's vision (via the Message Batches API,
 which costs half the normal rate), then builds a searchable offline wiki of
