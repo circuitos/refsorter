@@ -247,6 +247,23 @@ HASHTAGS_FILE = Path(__file__).with_name("design_hashtags.json")
 HASHTAGS_OUT = "hashtags.json"
 
 
+def facet_probs(embedder, e, g):
+    """(labels, probability matrix [images x labels]) for one forced-choice facet."""
+    labels = list(g["labels"])
+    T = []
+    for lb in labels:
+        pr = g["labels"][lb]
+        v = embedder.texts(pr if isinstance(pr, list) else [pr]).mean(axis=0)
+        T.append(v / np.linalg.norm(v))
+    logits = embedder.scale * (e @ np.stack(T).astype(np.float32).T) / g.get("temp", 1.0)
+    if g.get("debias", True):
+        logits = logits - logits.mean(axis=0, keepdims=True)
+    logits -= logits.max(axis=1, keepdims=True)
+    prob = np.exp(logits)
+    prob /= prob.sum(axis=1, keepdims=True)
+    return labels, prob
+
+
 def cmd_hashtags(a):
     """Forced-choice facets (medium / shape / style): every image gets a best guess."""
     root = Path(a.root)
@@ -258,18 +275,7 @@ def cmd_hashtags(a):
     e = emb.astype(np.float32)
     out = {p: {} for p in paths}
     for facet, g in cfg["facets"].items():
-        labels = list(g["labels"])
-        T = []
-        for lb in labels:
-            pr = g["labels"][lb]
-            v = embedder.texts(pr if isinstance(pr, list) else [pr]).mean(axis=0)
-            T.append(v / np.linalg.norm(v))
-        logits = embedder.scale * (e @ np.stack(T).astype(np.float32).T) / g.get("temp", 1.0)
-        if g.get("debias", True):
-            logits = logits - logits.mean(axis=0, keepdims=True)
-        logits -= logits.max(axis=1, keepdims=True)
-        prob = np.exp(logits)
-        prob /= prob.sum(axis=1, keepdims=True)
+        labels, prob = facet_probs(embedder, e, g)
         mx, ratio = g.get("max", 2), g.get("second_ratio", 0.5)
         hints = cfg.get("folder_hints", {})
         for i, p in enumerate(paths):

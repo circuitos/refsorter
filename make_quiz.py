@@ -313,12 +313,51 @@ def suite_scorer(root, paths, emb, e, rng, bands=((0, 50, 20), (50, 150, 12), (1
     return qs, key
 
 
+HT_QUESTIONS = {
+    "style": ("Hashtag style", "Which style fits best?", 24),
+    "medium": ("Hashtag medium", "What kind of thing is this?", 12),
+    "shape": ("Hashtag shape", "Which describes the main shapes best?", 12),
+}
+
+
+def suite_hashtags(root, paths, emb, e, rng):
+    """Blind test of the forced-choice hashtags: CLIP's top 3 per facet, shuffled, plus 'none fit'."""
+    import local_wiki as W
+    cfg = L.load_json(W.HASHTAGS_FILE, {})
+    ht = L.load_json(L.index_dir(root) / W.HASHTAGS_OUT, {})
+    e32 = emb.astype(np.float32)
+    qs, key, used = [], {}, set()
+    for facet, (sec, question, n) in HT_QUESTIONS.items():
+        g = cfg["facets"][facet]
+        labels, prob = W.facet_probs(e, e32, g)
+        # only images whose tag came from CLIP, not from the folder name
+        pool = [i for i, p in enumerate(paths) if p not in used and ht.get(p, {}).get(facet, [[0, 0, "c"]])[0][2] == "c"]
+        for i in rng.sample(pool, n):
+            p = paths[i]
+            used.add(p)
+            top = list(np.argsort(-prob[i])[:3])
+            order = top[:]
+            rng.shuffle(order)
+            rows = []
+            for k, j in zip("ABC", order):
+                pr = g["labels"][labels[j]]
+                rows.append({"k": k, "title": labels[j].replace("-", " "),
+                             "desc": (pr[0] if isinstance(pr, list) else pr).capitalize(),
+                             "label": labels[j], "clip_rank": top.index(j) + 1, "prob": round(float(prob[i, j]), 3)})
+            rows.append({"k": "D", "title": "None of these fit", "desc": "Write what does fit in the note.", "label": None})
+            qs.append({"id": p, "src": src_of(p), "sec": sec, "q": question,
+                       "opts": [{k: r[k] for k in ("k", "title", "desc")} for r in rows]})
+            key[p] = {"section": sec, "facet": facet, "options": rows}
+    rng.shuffle(qs)
+    return qs, key
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Build a blind calibration quiz page.")
     ap.add_argument("root")
-    ap.add_argument("--suite", choices=["spiral", "extras", "scorer"], default="spiral")
+    ap.add_argument("--suite", choices=["spiral", "extras", "scorer", "hashtags"], default="spiral")
     ap.add_argument("--force", action="store_true", help="overwrite an existing quiz page and key")
     ap.add_argument("--query", default="spiral", help="(spiral suite) concept to calibrate")
     ap.add_argument("--seed", type=int, default=11)
@@ -335,6 +374,9 @@ def main():
     elif a.suite == "extras":
         qs, key = suite_extras(root, paths, emb, e, rng)
         write_page(root, "extras_quiz", "Calibration quiz 2: spirals, type, style", qs, key, a.out, a.force)
+    elif a.suite == "hashtags":
+        qs, key = suite_hashtags(root, paths, emb, e, rng)
+        write_page(root, "hashtags_quiz", "Calibration quiz 4: style, medium and shape hashtags", qs, key, a.out, a.force)
     else:
         qs, key = suite_scorer(root, paths, emb, e, rng)
         write_page(root, "scorer_quiz", "Calibration quiz 3: does the trained scorer help?", qs, key, a.out, a.force)
