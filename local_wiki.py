@@ -240,6 +240,60 @@ def cmd_concepts(a):
             print(f"  {g:9s} {lb:28s} 0")
 
 
+
+# --------------------------------------------------------------------- hashtags
+
+HASHTAGS_FILE = Path(__file__).with_name("design_hashtags.json")
+HASHTAGS_OUT = "hashtags.json"
+
+
+def cmd_hashtags(a):
+    """Forced-choice facets (medium / shape / style): every image gets a best guess."""
+    root = Path(a.root)
+    paths, emb = L.load_index(root)
+    cfg = L.load_json(a.vocab, None)
+    if not cfg:
+        sys.exit(f"Could not read {a.vocab}")
+    embedder = L.Embedder(a.model, a.pretrained)
+    e = emb.astype(np.float32)
+    out = {p: {} for p in paths}
+    for facet, g in cfg["facets"].items():
+        labels = list(g["labels"])
+        T = []
+        for lb in labels:
+            pr = g["labels"][lb]
+            v = embedder.texts(pr if isinstance(pr, list) else [pr]).mean(axis=0)
+            T.append(v / np.linalg.norm(v))
+        logits = embedder.scale * (e @ np.stack(T).astype(np.float32).T) / g.get("temp", 1.0)
+        if g.get("debias", True):
+            logits = logits - logits.mean(axis=0, keepdims=True)
+        logits -= logits.max(axis=1, keepdims=True)
+        prob = np.exp(logits)
+        prob /= prob.sum(axis=1, keepdims=True)
+        mx, ratio = g.get("max", 2), g.get("second_ratio", 0.5)
+        hints = cfg.get("folder_hints", {})
+        for i, p in enumerate(paths):
+            order = np.argsort(-prob[i])[:mx]
+            keep = [order[0]] + [j for j in order[1:] if prob[i, j] >= ratio * prob[i, order[0]]]
+            tags = [[labels[j], round(float(prob[i, j]), 3), "c"] for j in keep]
+            top = p.split("/", 1)[0] if "/" in p else None
+            fh = [l for l in hints.get(top, {}).get(facet, []) if l in labels]
+            if fh:  # folder name is ground truth; CLIP only fills what is left
+                rest = [t for t in tags if t[0] not in fh]
+                tags = [[l, 1.0, "f"] for l in fh] + rest
+                tags = tags[: max(mx, len(fh))]
+            out[p][facet] = tags
+    save_json_retry(L.index_dir(root) / HASHTAGS_OUT, out)
+    for facet in cfg["facets"]:
+        cnt = {}
+        for p in paths:
+            for lb, *_ in out[p][facet]:
+                cnt[lb] = cnt.get(lb, 0) + 1
+        top = sorted(cnt.items(), key=lambda kv: -kv[1])
+        print(f"{facet}: " + ", ".join(f"{k} {v}" for k, v in top[:12]) + (" ..." if len(top) > 12 else ""))
+    print(f"Wrote {L.index_dir(root) / HASHTAGS_OUT}")
+
+
 # ----------------------------------------------------------------------- build
 
 def load_descriptions(root):
@@ -272,6 +326,7 @@ def cmd_build(a):
     vis = L.load_json(d / VISUAL, {})
     con = L.load_json(d / CONCEPTS_OUT, {})
     desc = load_descriptions(root)
+    hts = L.load_json(d / HASHTAGS_OUT, {})
     if not vis:
         print("No thumbnails yet - run `prepare` first (the page works without them, but slowly).")
     nb = neighbors(emb)
@@ -290,6 +345,8 @@ def cmd_build(a):
              "k": [concept_ids[(g, lb)] for g, lb, _ in con.get(p, [])],
              "c": v.get("c", []), "sw": v.get("sw", []), "tone": v.get("tone", []),
              "n": nb[i].tolist()}
+        if p in hts:
+            r["h"] = hts[p]
         ds = desc.get(p)
         if ds:
             r["d"] = {k: ds.get(k) for k in ("type", "subject", "keywords", "visible_text",
@@ -383,6 +440,10 @@ def main():
     p.add_argument("root")
     p.add_argument("--vocab", default=str(CONCEPTS_FILE))
     p.set_defaults(fn=cmd_concepts)
+    p = sub.add_parser("hashtags", help="forced-choice medium / shape / style hashtags")
+    p.add_argument("root")
+    p.add_argument("--vocab", default=str(HASHTAGS_FILE))
+    p.set_defaults(fn=cmd_hashtags)
     p = sub.add_parser("build", help="write design_wiki.html")
     p.add_argument("root")
     p.set_defaults(fn=cmd_build)

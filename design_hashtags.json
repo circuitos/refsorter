@@ -1,0 +1,495 @@
+{
+ "_comment": "Forced-choice hashtags for local_wiki.py hashtags. Every image gets its best 'max' label(s) in each facet (a second one only when it is nearly as likely), so no image is left untagged; 'sure' marks how confident the choice was. label -> CLIP prompt(s). 'debias' removes each label's library-wide pull so one popular label cannot win everywhere. Edit freely, then re-run: hashtags, build.",
+ "facets": {
+  "medium": {
+   "max": 2,
+   "second_ratio": 0.5,
+   "debias": false,
+   "temp": 1.0,
+   "labels": {
+    "illustration": [
+     "an illustration",
+     "a hand-made or digital illustration artwork"
+    ],
+    "photo": [
+     "a photograph",
+     "a photo of a real place or person"
+    ],
+    "logo": [
+     "a logo design",
+     "a brand logo mark on a plain background"
+    ],
+    "typography": [
+     "typography and lettering",
+     "a design that is mostly expressive letterforms"
+    ],
+    "poster": [
+     "a poster design",
+     "a printed poster with a headline"
+    ],
+    "dataviz": [
+     "a data visualization chart",
+     "a chart, graph or statistical diagram"
+    ],
+    "infographic": [
+     "an infographic",
+     "an information graphic with labels and icons"
+    ],
+    "ui-screen": [
+     "a user interface screen",
+     "an app or website interface design"
+    ],
+    "fui-hud": [
+     "a futuristic sci-fi HUD interface",
+     "fictional user interface graphics with dials and readouts"
+    ],
+    "3d-render": [
+     "a 3D render",
+     "a computer generated 3D scene"
+    ],
+    "pattern": [
+     "a repeating pattern",
+     "a seamless decorative texture"
+    ],
+    "texture": [
+     "a surface texture",
+     "a close-up of paper, grain, paint or material"
+    ],
+    "collage": [
+     "a collage",
+     "a cut and paste collage of mixed images"
+    ],
+    "packaging": [
+     "product packaging design",
+     "a box, bottle or label design"
+    ],
+    "signage": [
+     "a sign or storefront",
+     "wayfinding and shop signage"
+    ],
+    "book-cover": [
+     "a book cover",
+     "a book cover with title and author"
+    ],
+    "album-cover": [
+     "a music album cover",
+     "a record sleeve"
+    ],
+    "card": [
+     "a trading or playing card design",
+     "a collectible game card"
+    ],
+    "icon-set": [
+     "a set of icons",
+     "a sheet of pictograms"
+    ],
+    "map": [
+     "a map",
+     "a cartographic map"
+    ],
+    "mockup": [
+     "a branding mockup",
+     "stationery, merch or product mockups"
+    ],
+    "graffiti": [
+     "graffiti or street art",
+     "a mural painted on a wall"
+    ],
+    "concept-art": [
+     "concept art",
+     "game or film concept art"
+    ],
+    "sticker-badge": [
+     "a sticker, badge or emblem",
+     "a patch or label design"
+    ],
+    "flyer": [
+     "a flyer, ticket or leaflet",
+     "a party flyer"
+    ],
+    "ornament": [
+     "a decorative ornament or border",
+     "ornamental flourishes and frames"
+    ]
+   }
+  },
+  "shape": {
+   "max": 2,
+   "second_ratio": 0.6,
+   "debias": true,
+   "temp": 1.0,
+   "labels": {
+    "circles": [
+     "big circles",
+     "round shapes and discs"
+    ],
+    "rings": [
+     "concentric rings",
+     "circles inside circles"
+    ],
+    "spiral-swirl": [
+     "a spiral or swirl",
+     "flowing curves winding around a center"
+    ],
+    "radial": [
+     "radiating lines from a center",
+     "a sunburst of rays"
+    ],
+    "lines-stripes": [
+     "parallel lines and stripes",
+     "dense bands of lines"
+    ],
+    "grid": [
+     "a grid of cells",
+     "a matrix of squares or dots in rows and columns"
+    ],
+    "dots": [
+     "many small dots",
+     "halftone dots or scattered particles"
+    ],
+    "waves-curves": [
+     "wavy flowing curves",
+     "undulating organic lines"
+    ],
+    "blocks": [
+     "bold rectangular blocks",
+     "flat rectangles and panels"
+    ],
+    "triangles-angles": [
+     "sharp triangles and angles",
+     "diagonal angular shapes"
+    ],
+    "organic-blobs": [
+     "soft organic blob shapes",
+     "rounded amoeba-like forms"
+    ],
+    "geometric-mix": [
+     "overlapping geometric shapes",
+     "a composition of circles, squares and triangles"
+    ],
+    "arrows-lines-diagram": [
+     "thin lines, arrows and nodes",
+     "a network or technical diagram"
+    ],
+    "figure": [
+     "a human figure or face",
+     "a person as the main shape"
+    ],
+    "text-blocks": [
+     "large blocks of text",
+     "letters forming the main shape"
+    ],
+    "symmetry-mandala": [
+     "a symmetric mandala or kaleidoscope",
+     "radial symmetry"
+    ],
+    "perspective-3d": [
+     "3D depth and perspective",
+     "an object seen in perspective"
+    ],
+    "cluttered": [
+     "a busy cluttered composition",
+     "many small elements everywhere"
+    ]
+   }
+  },
+  "style": {
+   "max": 2,
+   "second_ratio": 0.6,
+   "debias": true,
+   "temp": 1.0,
+   "labels": {
+    "brutalist": [
+     "brutalist graphic design",
+     "raw harsh anti-design with heavy type and stark layout"
+    ],
+    "minimalist": [
+     "a minimalist design",
+     "a sparse clean composition with lots of empty space"
+    ],
+    "swiss-modernist": [
+     "swiss international style",
+     "a strict grid with helvetica-like sans-serif type"
+    ],
+    "bauhaus-constructivist": [
+     "bauhaus or constructivist design",
+     "bold geometric shapes and diagonals in red, black and cream"
+    ],
+    "art-deco": [
+     "art deco design",
+     "geometric gold and black 1920s elegance"
+    ],
+    "art-nouveau": [
+     "art nouveau design",
+     "flowing floral organic ornament"
+    ],
+    "retro-50s": [
+     "1950s mid-century advertising design",
+     "a 1950s retro print with limited colours"
+    ],
+    "retro-60s-70s": [
+     "1960s and 1970s graphic design",
+     "groovy seventies earth tones"
+    ],
+    "retro-80s": [
+     "1980s graphic design",
+     "memphis and eighties geometric pop"
+    ],
+    "retro-90s": [
+     "1990s graphic design",
+     "early digital nineties aesthetic"
+    ],
+    "y2k": [
+     "y2k early 2000s futuristic aesthetic",
+     "chrome bubbly 2000s web style"
+    ],
+    "vintage-ornamental": [
+     "victorian vintage ornamental design",
+     "an antique label with decorative flourishes"
+    ],
+    "psychedelic": [
+     "psychedelic design",
+     "swirling vibrating acid colours"
+    ],
+    "cyberpunk": [
+     "cyberpunk design",
+     "neon-lit dystopian futuristic city aesthetic"
+    ],
+    "cyber-industrial": [
+     "cyber-industrial design",
+     "dark technical mechanical aesthetic with warning labels"
+    ],
+    "vaporwave-synthwave": [
+     "vaporwave or synthwave",
+     "pink and cyan retro-futuristic sunset"
+    ],
+    "futurist-scifi": [
+     "futuristic sci-fi design",
+     "a clean high-tech interface look"
+    ],
+    "glitch": [
+     "glitch art",
+     "digital distortion and chromatic aberration"
+    ],
+    "grunge-punk": [
+     "grunge or punk diy design",
+     "torn photocopied rough texture"
+    ],
+    "tattoo-flash": [
+     "traditional tattoo flash art",
+     "bold outlined tattoo style illustration"
+    ],
+    "pop-art": [
+     "pop art",
+     "comic dots and bold primary colours"
+    ],
+    "comic-manga": [
+     "comic book or manga style",
+     "inked cartoon panels"
+    ],
+    "hand-drawn": [
+     "a hand drawn sketch",
+     "doodles and hand lettering"
+    ],
+    "painterly": [
+     "a painterly look",
+     "watercolor or oil paint brushwork"
+    ],
+    "flat-modern": [
+     "modern flat vector design",
+     "clean corporate flat illustration"
+    ],
+    "neo-modern": [
+     "contemporary experimental graphic design",
+     "trendy new-wave poster design with odd type"
+    ],
+    "propaganda": [
+     "propaganda poster",
+     "wartime political poster with slogans"
+    ],
+    "gothic-blackletter": [
+     "gothic blackletter style",
+     "dark medieval metal lettering"
+    ],
+    "pixel-8bit": [
+     "pixel art or 8-bit",
+     "blocky retro video game graphics"
+    ],
+    "organic-natural": [
+     "natural organic earthy design",
+     "botanical earth-toned craft look"
+    ],
+    "luxury-elegant": [
+     "luxury elegant design",
+     "refined gold foil and serif type"
+    ],
+    "playful-kitsch": [
+     "playful kitsch design",
+     "cute colourful whimsical graphics"
+    ],
+    "dark-moody": [
+     "dark moody atmospheric design",
+     "shadowy dramatic low-key image"
+    ],
+    "street-urban": [
+     "street urban culture design",
+     "graffiti and skate culture aesthetic"
+    ],
+    "photographic-editorial": [
+     "clean photographic editorial design",
+     "a magazine style photo layout"
+    ],
+    "retro-vintage": [
+     "retro vintage graphic design",
+     "an old fashioned vintage print or badge"
+    ]
+   }
+  }
+ },
+ "folder_hints": {
+  "_comment": "Folder names are ground truth, like artist names in the painters wiki. A hint goes first for that facet, then CLIP's best guess fills the rest. Add or fix lines freely.",
+  "Retro Vintage Design Elements": {
+   "style": [
+    "retro-vintage"
+   ]
+  },
+  "Brutalist Graphic Design": {
+   "style": [
+    "brutalist"
+   ]
+  },
+  "Cyberpunk Industrial Graphic Design": {
+   "style": [
+    "cyberpunk",
+    "cyber-industrial"
+   ]
+  },
+  "Glitch": {
+   "style": [
+    "glitch"
+   ]
+  },
+  "ANTIREAL": {
+   "style": [
+    "futurist-scifi"
+   ]
+  },
+  "Propaganda Posters": {
+   "medium": [
+    "poster"
+   ],
+   "style": [
+    "propaganda"
+   ]
+  },
+  "Graffiti - France": {
+   "medium": [
+    "graffiti"
+   ],
+   "style": [
+    "street-urban"
+   ]
+  },
+  "Graffiti - Romania": {
+   "medium": [
+    "graffiti"
+   ],
+   "style": [
+    "street-urban"
+   ]
+  },
+  "Typography": {
+   "medium": [
+    "typography"
+   ]
+  },
+  "Typefaces": {
+   "medium": [
+    "typography"
+   ]
+  },
+  "Logos": {
+   "medium": [
+    "logo"
+   ]
+  },
+  "Data Visualization": {
+   "medium": [
+    "dataviz"
+   ]
+  },
+  "Infographics": {
+   "medium": [
+    "infographic"
+   ]
+  },
+  "TCG": {
+   "medium": [
+    "card"
+   ]
+  },
+  "Book Covers": {
+   "medium": [
+    "book-cover"
+   ]
+  },
+  "Collage": {
+   "medium": [
+    "collage"
+   ]
+  },
+  "Signage": {
+   "medium": [
+    "signage"
+   ]
+  },
+  "Signage - Transparent - Minimal": {
+   "medium": [
+    "signage"
+   ],
+   "style": [
+    "minimalist"
+   ]
+  },
+  "Science Posters": {
+   "medium": [
+    "poster"
+   ]
+  },
+  "Posters": {
+   "medium": [
+    "poster"
+   ]
+  },
+  "Posters 2025": {
+   "medium": [
+    "poster"
+   ]
+  },
+  "Posters - Handpicked": {
+   "medium": [
+    "poster"
+   ]
+  },
+  "David Carson": {
+   "style": [
+    "grunge-punk"
+   ]
+  },
+  "Graphic Textures": {
+   "medium": [
+    "texture"
+   ]
+  },
+  "Branding": {
+   "medium": [
+    "mockup"
+   ]
+  },
+  "Brand Identity": {
+   "medium": [
+    "mockup"
+   ]
+  }
+ }
+}
