@@ -1,0 +1,577 @@
+{
+ "_comment": "Concepts for local_wiki.py concepts. label -> CLIP prompt (or list, averaged). Each concept's score is standardised across the library; an image keeps its best 'max' concepts per group, and only those at least 'zmin' standard deviations above that concept's average ('zmins' overrides per label). Raise zmin for fewer, surer tags. Edit freely, then re-run: concepts, build.",
+ "groups": {
+  "format": {
+   "zmin": 2.2,
+   "labels": {
+    "poster": [
+     "a poster design",
+     "an event poster with a bold layout"
+    ],
+    "logo": [
+     "a logo design",
+     "a brand logo mark on a plain background"
+    ],
+    "typography": [
+     "typography and lettering",
+     "expressive type design"
+    ],
+    "book-cover": [
+     "a book cover design",
+     "a book cover with a title and author"
+    ],
+    "album-cover": [
+     "a music album cover",
+     "a record sleeve design"
+    ],
+    "packaging": [
+     "product packaging design",
+     "a box or bottle package design"
+    ],
+    "editorial-layout": [
+     "a magazine editorial spread",
+     "a printed page layout with columns of text and images"
+    ],
+    "infographic": [
+     "an infographic",
+     "an information graphic with labels and diagrams"
+    ],
+    "data-visualization": [
+     "a data visualization chart",
+     "a chart or graph of data"
+    ],
+    "map": [
+     "a map",
+     "a cartographic map with labels"
+    ],
+    "ui-screen": [
+     "a user interface screen design",
+     "an app or website interface mockup"
+    ],
+    "fui-hud": [
+     "a futuristic sci-fi HUD interface",
+     "fictional user interface graphics, FUI, with dials and readouts"
+    ],
+    "icon-set": [
+     "a set of icons",
+     "a grid of pictograms or icons"
+    ],
+    "pattern-texture": [
+     "a seamless pattern",
+     "a decorative surface texture"
+    ],
+    "illustration": [
+     "an illustration",
+     "a digital illustration"
+    ],
+    "photograph": [
+     "a photograph",
+     "a photo of a real scene"
+    ],
+    "3d-render": [
+     "a 3D render",
+     "a computer generated 3D rendering"
+    ],
+    "collage": [
+     "a collage",
+     "a cut and paste collage of mixed images"
+    ],
+    "trading-card": [
+     "a trading card design",
+     "a collectible game card with frame and stats"
+    ],
+    "signage": [
+     "signage or wayfinding",
+     "a sign with large readable lettering"
+    ],
+    "graffiti-street-art": [
+     "graffiti",
+     "street art on a wall"
+    ],
+    "mural-billboard": [
+     "a mural or billboard",
+     "a large LED display screen or billboard"
+    ],
+    "typeface-specimen": [
+     "a typeface specimen",
+     "a font specimen sheet showing letterforms"
+    ],
+    "stationery-identity": [
+     "brand identity stationery",
+     "business cards and letterhead mockup"
+    ],
+    "merch-apparel": [
+     "apparel or merchandise design",
+     "a t-shirt print design"
+    ],
+    "concept-art": [
+     "concept art",
+     "game or film concept art"
+    ],
+    "sticker-badge": [
+     "a sticker or badge",
+     "an emblem or patch design"
+    ],
+    "flyer-ticket": [
+     "a flyer or ticket",
+     "a party flyer"
+    ],
+    "wallpaper": [
+     "abstract digital wallpaper",
+     "a desktop wallpaper background"
+    ]
+   },
+   "max": 2
+  },
+  "look": {
+   "zmin": 2.6,
+   "labels": {
+    "flat-vector": [
+     "flat vector graphic design",
+     "clean flat vector shapes with solid colours"
+    ],
+    "line-art": [
+     "line art drawing",
+     "thin outline drawing with no fill"
+    ],
+    "halftone": [
+     "halftone dot print texture",
+     "a halftone dot pattern"
+    ],
+    "grain-noise": [
+     "heavy film grain and noise",
+     "a grainy noisy texture"
+    ],
+    "glitch": [
+     "a glitch art effect",
+     "digital glitch with chromatic aberration and distortion"
+    ],
+    "gradient": [
+     "a smooth colourful gradient",
+     "a soft gradient mesh background"
+    ],
+    "isometric": [
+     "an isometric illustration",
+     "isometric 3D shapes"
+    ],
+    "wireframe": [
+     "a wireframe mesh",
+     "a 3D wireframe grid surface"
+    ],
+    "low-poly": [
+     "a low poly faceted 3D style",
+     "triangulated polygon mesh art"
+    ],
+    "pixel-art": [
+     "pixel art",
+     "pixelated blocky graphics"
+    ],
+    "duotone-riso": [
+     "a two colour duotone risograph print",
+     "a riso print with overprinted flat inks"
+    ],
+    "metallic-chrome": [
+     "shiny chrome metallic 3D lettering",
+     "liquid metal chrome"
+    ],
+    "iridescent-holographic": [
+     "iridescent holographic foil gradient",
+     "a holographic rainbow sheen"
+    ],
+    "neon-glow": [
+     "neon glowing lights on dark",
+     "glowing neon lines"
+    ],
+    "y2k": [
+     "y2k early 2000s aesthetic",
+     "a 2000s futuristic web style"
+    ],
+    "vaporwave": [
+     "vaporwave aesthetic",
+     "retro 80s synthwave pink and cyan sunset"
+    ],
+    "retro-vintage": [
+     "a vintage retro print",
+     "an old mid-century graphic design"
+    ],
+    "swiss-grid": [
+     "swiss international style design",
+     "a rigorous grid layout with sans-serif type"
+    ],
+    "bauhaus-constructivist": [
+     "bauhaus or constructivist design",
+     "bold geometric shapes and diagonal composition in red black and cream"
+    ],
+    "brutalist-web": [
+     "brutalist raw design",
+     "raw anti-design with default fonts and harsh layout"
+    ],
+    "psychedelic": [
+     "a psychedelic poster",
+     "swirling psychedelic colours"
+    ],
+    "maximalist-dense": [
+     "a dense maximalist composition",
+     "a crowded busy collage of many elements"
+    ],
+    "minimal-whitespace": [
+     "a minimalist design with lots of empty space",
+     "a sparse composition on a plain background"
+    ],
+    "hand-drawn": [
+     "a hand drawn sketch",
+     "hand lettering and doodles"
+    ],
+    "painterly": [
+     "a painterly illustration",
+     "watercolor or oil paint texture"
+    ],
+    "paper-cut": [
+     "paper cut layered craft",
+     "cut paper art"
+    ],
+    "scanlines-crt": [
+     "CRT scanlines and screen interference",
+     "analog video distortion"
+    ],
+    "blueprint-technical": [
+     "a technical blueprint drawing",
+     "an engineering schematic with annotations"
+    ],
+    "engraving-etching": [
+     "an engraving or etching",
+     "vintage woodcut linework"
+    ],
+    "3d-typography": [
+     "3D extruded typography",
+     "dimensional lettering with depth"
+    ],
+    "distorted-type": [
+     "warped distorted type",
+     "stretched and glitched letterforms"
+    ],
+    "photo-manipulation": [
+     "a surreal photo manipulation",
+     "a composite photo with a surreal twist"
+    ],
+    "black-and-white-contrast": [
+     "a stark high contrast black and white graphic",
+     "bold black ink on white"
+    ]
+   },
+   "max": 2
+  },
+  "motif": {
+   "zmin": 3.0,
+   "labels": {
+    "spiral": [
+     "a spiral",
+     "a spiral shape winding around a center"
+    ],
+    "concentric-circles": [
+     "concentric circles",
+     "rings inside rings"
+    ],
+    "radial-burst": [
+     "a radial sunburst of lines from a center",
+     "rays radiating outward"
+    ],
+    "swirl-vortex": [
+     "a swirling vortex",
+     "flowing curves swirling around"
+    ],
+    "circle-grid": [
+     "a grid of circles",
+     "rows and columns of dots or circles"
+    ],
+    "grid-matrix": [
+     "a strict grid of squares",
+     "a matrix of small cells"
+    ],
+    "parallel-lines": [
+     "many parallel lines",
+     "dense stripes of lines"
+    ],
+    "wave-lines": [
+     "flowing wavy lines",
+     "undulating wave lines"
+    ],
+    "topographic-contour": [
+     "topographic contour lines",
+     "nested contour lines like a terrain map"
+    ],
+    "voronoi-cells": [
+     "a voronoi diagram of cells",
+     "a cellular network of polygons"
+    ],
+    "network-nodes": [
+     "a network graph of nodes and links",
+     "connected dots and lines"
+    ],
+    "particles": [
+     "scattered particles and dust",
+     "a cloud of tiny glowing dots"
+    ],
+    "orbits": [
+     "orbital rings around a planet",
+     "orbit paths and circular diagrams"
+    ],
+    "arrows": [
+     "arrows and pointers",
+     "a diagram with many arrows"
+    ],
+    "checkerboard": [
+     "a checkerboard pattern",
+     "alternating black and white squares"
+    ],
+    "repeating-tiles": [
+     "a repeating tiled pattern",
+     "a geometric tessellation"
+    ],
+    "mandala-kaleidoscope": [
+     "a symmetric mandala",
+     "a kaleidoscope pattern"
+    ],
+    "maze-labyrinth": [
+     "a maze or labyrinth",
+     "a labyrinth of paths"
+    ],
+    "fractal": [
+     "a fractal pattern",
+     "recursive self-similar structure"
+    ],
+    "mesh-surface": [
+     "a curved mesh surface",
+     "a flowing 3D grid surface"
+    ],
+    "helix-dna": [
+     "a double helix",
+     "twisting strands"
+    ],
+    "moire-op-art": [
+     "a moire or op art optical illusion",
+     "vibrating black and white op art"
+    ],
+    "barcode-stripes": [
+     "bold stripes",
+     "vertical bars like a barcode"
+    ],
+    "dial-gauge": [
+     "a circular dial or gauge",
+     "a speedometer style circular readout"
+    ],
+    "radar-polar": [
+     "a radar or polar chart",
+     "a circular chart with radial axes"
+    ],
+    "sphere-orb": [
+     "a glowing sphere",
+     "a 3D ball or orb"
+    ],
+    "circle-shapes": [
+     "big simple circles",
+     "overlapping circles"
+    ],
+    "triangle-shapes": [
+     "triangles and pyramids",
+     "sharp triangular shapes"
+    ],
+    "cube-boxes": [
+     "cubes and boxes",
+     "stacked 3D blocks"
+    ],
+    "tunnel-perspective": [
+     "a tunnel receding into perspective",
+     "an infinite corridor"
+    ],
+    "frame-border": [
+     "a decorative frame or border",
+     "a thick border around the image"
+    ]
+   },
+   "max": 2
+  },
+  "subject": {
+   "zmin": 2.8,
+   "labels": {
+    "human-figure": [
+     "a person",
+     "a full body human figure"
+    ],
+    "face-portrait": [
+     "a face portrait",
+     "a close up of a face"
+    ],
+    "hand": [
+     "a hand",
+     "hands holding or gesturing"
+    ],
+    "eye": [
+     "an eye",
+     "a close up of an eye"
+    ],
+    "skull": [
+     "a skull",
+     "skeleton bones"
+    ],
+    "animal": [
+     "an animal",
+     "a wild animal illustration"
+    ],
+    "bird": [
+     "a bird",
+     "a bird in flight"
+    ],
+    "plant-flower": [
+     "a plant or flower",
+     "leaves and botanical forms"
+    ],
+    "landscape": [
+     "a landscape",
+     "a scenic vista with mountains"
+    ],
+    "city-architecture": [
+     "a city or architecture",
+     "buildings and skyline"
+    ],
+    "space-planet": [
+     "a planet or space scene",
+     "stars, galaxy and astronaut"
+    ],
+    "earth-globe": [
+     "the planet Earth or a globe",
+     "a world map globe"
+    ],
+    "vehicle": [
+     "a car or vehicle",
+     "a spaceship or aircraft"
+    ],
+    "robot-mecha": [
+     "a robot or mecha",
+     "a mechanical cyborg figure"
+    ],
+    "food": [
+     "food",
+     "a meal or fruit"
+    ],
+    "water-ocean": [
+     "water or ocean waves",
+     "liquid and splashes"
+    ],
+    "fire-explosion": [
+     "fire or an explosion",
+     "smoke and flames"
+    ],
+    "clouds-sky": [
+     "clouds and sky",
+     "a dramatic sky"
+    ],
+    "moon-sun": [
+     "the moon or the sun",
+     "phases of the moon"
+    ],
+    "clock-time": [
+     "a clock or time",
+     "calendar and timeline"
+    ],
+    "text-only": [
+     "a design made only of text",
+     "words filling the whole frame"
+    ],
+    "abstract-no-subject": [
+     "pure abstract shapes with no recognisable subject",
+     "non-representational abstract art"
+    ],
+    "computer-device": [
+     "a computer or phone device",
+     "a screen displaying an interface"
+    ],
+    "music-sound": [
+     "music or sound waves",
+     "audio waveform and equalizer"
+    ],
+    "religion-myth": [
+     "religious or mythological imagery",
+     "a deity or ritual symbol"
+    ]
+   },
+   "max": 2
+  },
+  "layout": {
+   "zmin": 2.2,
+   "labels": {
+    "big-bold-type": [
+     "huge bold lettering dominating the frame",
+     "oversized headline text"
+    ],
+    "small-text-dense": [
+     "lots of small text",
+     "dense paragraphs and captions"
+    ],
+    "centered-symmetric": [
+     "a centered symmetric composition",
+     "perfectly symmetrical layout"
+    ],
+    "multi-panel": [
+     "a multi-panel layout with several images",
+     "a grid of separate frames"
+    ],
+    "full-bleed": [
+     "a full bleed image covering the page",
+     "an immersive edge to edge picture"
+    ],
+    "negative-space": [
+     "a small element in large empty space",
+     "generous negative space"
+    ],
+    "diagonal-dynamic": [
+     "a dynamic diagonal composition",
+     "angled energetic layout"
+    ],
+    "vertical-text": [
+     "vertical or rotated text",
+     "text running sideways"
+    ]
+   },
+   "max": 1
+  },
+  "mood": {
+   "zmin": 2.4,
+   "labels": {
+    "dark-moody": [
+     "a dark moody atmosphere",
+     "a shadowy dramatic scene"
+    ],
+    "playful-bright": [
+     "a bright playful colourful design",
+     "cheerful fun graphics"
+    ],
+    "calm-pastel": [
+     "a calm soft pastel design",
+     "gentle muted colours"
+    ],
+    "aggressive-loud": [
+     "a loud aggressive design",
+     "harsh chaotic energy"
+    ],
+    "elegant-luxury": [
+     "an elegant luxury design",
+     "refined gold and black"
+    ],
+    "nostalgic": [
+     "a nostalgic faded look",
+     "an aged worn print"
+    ],
+    "eerie-uncanny": [
+     "an eerie uncanny scene",
+     "creepy horror atmosphere"
+    ],
+    "cold-technical": [
+     "a cold technical clinical look",
+     "precise scientific graphics"
+    ]
+   },
+   "max": 1
+  }
+ }
+}

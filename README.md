@@ -30,6 +30,25 @@ a thumbnail page to `_database\search_<query>.html`; combine `--avoid`, `--like`
 `--folder` and `--tag`. `tag` assigns keywords from `design_vocab.json` (edit it
 freely) and writes `_database\clip_index	ags.csv`.
 
+### Design wiki (browse and search the folder)
+
+`local_wiki.py` turns that index into a browsable page, `design_wiki.html`, next
+to the images: thumbnail grid, folder list, concept chips (format, look, shapes,
+subject, layout, mood from `design_concepts.json`), real pixel colours, "more like
+this", a Saved list you can export, and Surprise me. Run `serve` and the search box
+also understands free text through CLIP ("green sci-fi interface with dials").
+
+```powershell
+.\.venv\Scripts\python.exe local_wiki.py prepare  "D:\Dropbox\! REF\Design"   # thumbnails + colours, resumable
+.\.venv\Scripts\python.exe local_wiki.py concepts "D:\Dropbox\! REF\Design"
+.\.venv\Scripts\python.exe local_wiki.py build    "D:\Dropbox\! REF\Design"
+.\.venv\Scripts\python.exe local_wiki.py serve    "D:\Dropbox\! REF\Design" --open
+```
+
+Opened by double-click the page still works (word search over tags, folders and any
+`local_describe.py` descriptions); smart search needs `serve`. Thumbnails go to
+`_database	humbs`.
+
 ## What it produces
 
 Only `wiki.html` sits at the library root, next to your images — it has to,
