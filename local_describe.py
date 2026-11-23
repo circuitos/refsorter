@@ -200,6 +200,78 @@ def stratified(paths, n, seed):
     return out
 
 
+
+PLAN_NAME = "caption_plan.txt"
+
+
+def plan_path(root):
+    return Path(root) / L.DB_DIR / PLAN_NAME
+
+
+def read_plan(root):
+    """Ordered folder prefixes from caption_plan.txt ('#' starts a comment)."""
+    f = plan_path(root)
+    if not f.exists():
+        return None
+    out = []
+    for line in f.read_text(encoding="utf-8").splitlines():
+        line = line.split("#", 1)[0].strip().replace("\\", "/").strip("/")
+        if line:
+            out.append(line)
+    return out
+
+
+def plan_index(rel, plan):
+    """Position of the first plan entry that contains this image, or None."""
+    for i, e in enumerate(plan):
+        if e == "(root)":
+            if "/" not in rel:
+                return i
+        elif rel.startswith(e + "/"):
+            return i
+    return None
+
+
+def write_plan_template(root, found):
+    counts = {}
+    for p in found:
+        top = p.split("/", 1)[0] if "/" in p else "(root)"
+        counts[top] = counts.get(top, 0) + 1
+    lines = ["# Caption priority: one folder per line, most important FIRST.",
+             "# Reorder lines freely. Delete a line (or put # in front) to skip that folder.",
+             "# A sub-folder such as  Posters/Posters 2025  is allowed and wins over its parent if listed higher.",
+             "# Run:  local_describe.py ROOT --minutes 30      (works down this list, resumable)",
+             "# Stop early any time: Ctrl+C, or create an empty file named STOP_CAPTIONS in _database.",
+             ""]
+    for name, n in sorted(counts.items(), key=lambda kv: -kv[1]):
+        lines.append(f"{name:45s} # {n} images")
+    plan_path(root).write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
+    return plan_path(root)
+
+
+def print_status(root, found, done, failed, plan, secs_per_img):
+    rows = {}
+    for p in found:
+        i = plan_index(p, plan) if plan else None
+        k = plan[i] if i is not None else None
+        r = rows.setdefault(k, [0, 0, 0])
+        r[0] += 1
+        r[1] += p in done
+        r[2] += p in failed
+    tot_left = 0
+    print(f"{'#':>2}  {'folder':44s} {'images':>7s} {'done':>6s} {'left':>6s}  est. time left")
+    order = [(i, e) for i, e in enumerate(plan or [])]
+    for i, e in order:
+        t, dn, fl = rows.get(e, [0, 0, 0])
+        left = t - dn - fl
+        tot_left += left
+        print(f"{i + 1:>2}  {e[:44]:44s} {t:>7d} {dn:>6d} {left:>6d}  {left * secs_per_img / 3600:5.1f} h")
+    if None in rows:
+        t, dn, fl = rows[None]
+        print(f"    {'(not in plan - will be skipped)':44s} {t:>7d} {dn:>6d} {t - dn - fl:>6d}")
+    print(f"Planned work left: {tot_left} images, about {tot_left * secs_per_img / 3600:.1f} h at {secs_per_img:.1f} s/img")
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -215,6 +287,11 @@ def main():
     ap.add_argument("--batch", type=int, default=4, help="images per GPU batch")
     ap.add_argument("--max-pixels", type=int, default=512, help="image budget in 28x28 tiles")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--plan", help=f"priority file (default <library>/_database/{PLAN_NAME})")
+    ap.add_argument("--init-plan", action="store_true", help="write a priority template listing every folder, then exit")
+    ap.add_argument("--status", action="store_true", help="show progress per planned folder, then exit")
+    ap.add_argument("--minutes", type=float, default=0, help="stop after about N minutes (finishes the current chunk)")
+    ap.add_argument("--block", type=int, default=0, help="only work on the first N planned folders that still have work")
     a = ap.parse_args()
 
     root = Path(a.root)
@@ -224,6 +301,34 @@ def main():
     voc = vocab_lists()
     found = L.discover(root, recurse=True)
     todo = [p for p in found if p not in done and p not in failed]
+    if a.init_plan:
+        print(f"Priority template written: {write_plan_template(root, found)}")
+        return
+    plan = None
+    if a.plan or (not a.folder and not a.sample and not a.priority and plan_path(root).exists()):
+        if a.plan:
+            plan_path_override = Path(a.plan)
+            plan = [l.split("#", 1)[0].strip().replace("\\", "/").strip("/")
+                    for l in plan_path_override.read_text(encoding="utf-8").splitlines()]
+            plan = [l for l in plan if l]
+        else:
+            plan = read_plan(root)
+    stats = L.load_json(d / "caption_stats.json", {})
+    spi = stats.get("secs_per_img", 3.5)
+    if a.status:
+        if not plan:
+            sys.exit(f"No plan yet - run with --init-plan, then edit {plan_path(root)}")
+        print_status(root, found, done, failed, plan, spi)
+        return
+    if plan and not (a.folder or a.sample or a.priority):
+        keyed = [(plan_index(p, plan), p) for p in todo]
+        keyed = [(i, p) for i, p in keyed if i is not None]
+        if a.block:
+            first = sorted({i for i, _ in keyed})[: a.block]
+            keyed = [(i, p) for i, p in keyed if i in first]
+        keyed.sort(key=lambda t: t[0])  # stable: keeps path order inside each folder
+        todo = [p for _, p in keyed]
+        print(f"Following the priority plan ({len(plan)} entries).", flush=True)
     if a.folder:
         pre = a.folder.replace("\\", "/").strip("/") + "/"
         todo = [p for p in todo if p.startswith(pre)]
@@ -253,8 +358,16 @@ def main():
             return rel, None, f"{type(e).__name__}: {e}"[:200]
 
     t0, n_done, n_ok = time.time(), 0, 0
+    stop_file = Path(root) / L.DB_DIR / "STOP_CAPTIONS"
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         for start in range(0, len(todo), a.chunk):
+            if stop_file.exists():
+                stop_file.unlink()
+                print("STOP_CAPTIONS found - stopping cleanly.", flush=True)
+                break
+            if a.minutes and time.time() - t0 > a.minutes * 60:
+                print(f"Time budget of {a.minutes:g} min used - stopping cleanly.", flush=True)
+                break
             chunk = todo[start: start + a.chunk]
             loaded = list(ex.map(prep, chunk))
             for rel, im, err in loaded:
@@ -295,8 +408,10 @@ def main():
             vram = torch.cuda.max_memory_allocated() / 2**30
             print(f"  {n_done}/{len(todo)}  ok {n_ok}  {rate:.2f} img/s ({1 / rate:.1f} s/img)  "
                   f"ETA {(len(todo) - n_done) / rate / 60:.1f} min  peak VRAM {vram:.1f} GB  failed {len(failed)}", flush=True)
+    if n_done >= 64:
+        L.save_json(d / "caption_stats.json", {"secs_per_img": round((time.time() - t0) / n_done, 2)})
     write_csv(d, load_descriptions(root))
-    print(f"Done. Records in {d}")
+    print(f"Stopped after {n_done} images. Records in {d}. Re-run the same command to continue.")
 
 
 if __name__ == "__main__":
