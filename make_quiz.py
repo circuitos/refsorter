@@ -11,6 +11,10 @@ Suites:
   extras  three sections: spiral RECALL (images found by other phrasings, which a
           plain "spiral" search may rank low), design TYPE and STYLE (options are
           the candidates the CLIP tags and the vision model proposed, shuffled).
+  scorer  40 unseen images drawn from the top of a ridge scorer trained on every
+          finished spiral quiz's labels; compares its precision with plain search.
+Every question also has an optional free-text note (exported as "note").
+An existing page is never overwritten without --force.
 
   python make_quiz.py "D:\\Dropbox\\! REF\\Design" --suite spiral
   python make_quiz.py "D:\\Dropbox\\! REF\\Design" --suite extras
@@ -78,18 +82,22 @@ button.opt.sel{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
 .done table{border-collapse:collapse;margin:4px 0 14px}.done td{padding:3px 14px 3px 0}.done h3{margin:14px 0 2px;font-size:14px;color:var(--accent)}
 .primary{background:var(--accent)!important;color:#161616!important;border-color:var(--accent)!important;font-weight:600}
 .err{color:var(--muted);padding:20px;text-align:center}
+.note{width:100%;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--fg);font:inherit}
+.note:focus{outline:none;border-color:var(--accent)}
+.note::placeholder{color:var(--muted)}
 </style></head><body>
 <header><h1>__TITLE__</h1><div class="bar"><i id="bar"></i></div><div class="count" id="count"></div></header>
 <main id="main"></main>
 <script>
 const Q=__QUESTIONS__, QUIZ="__QID__", KEY="calquiz:"+QUIZ;
-let ans={}; try{ans=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch(e){}};
+let ans={}, notes={}; try{ans=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+try{notes=JSON.parse(localStorage.getItem(KEY+":notes")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans));localStorage.setItem(KEY+":notes",JSON.stringify(notes))}catch(e){}};
 let i=Math.max(0,Q.findIndex(q=>!(q.id in ans))); if(i<0)i=0;
 const $=s=>document.querySelector(s), main=$("#main");
 const answered=()=>Q.filter(q=>q.id in ans).length;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const labelOf=(q,k)=>{const o=q.opts.find(o=>o.k===k);return o?o.title:null};
+const labelOf=(q,k)=>{if(k==="other")return"Other (see note)";const o=q.opts.find(o=>o.k===k);return o?o.title:null};
 function render(){
   $("#bar").style.width=(100*answered()/Q.length)+"%";
   if(i>=Q.length){return finish()}
@@ -98,8 +106,16 @@ function render(){
   main.innerHTML='<div class="stage"><img id="im" alt="" src="'+esc(q.src)+'"></div>'+
    '<div class="sec">'+esc(q.sec)+'</div><div class="q">'+esc(q.q)+'</div><div class="opts">'+q.opts.map(o=>
    '<button class="opt'+(cur===o.k?' sel':'')+'" data-k="'+o.k+'"><span class="chip">'+o.k+'</span><span><b>'+esc(o.title)+'</b><span class="d">'+esc(o.desc)+'</span></span></button>').join("")+
-   '</div><div class="nav"><button id="back">&larr; Back</button><button id="skip">Skip (S)</button><button id="fin">Finish now</button>'+
-   '<span class="hint">Keys: A B C D (or 1-4) \u00b7 S skip \u00b7 &larr; back</span></div>';
+   '</div><input class="note" id="note" type="text" maxlength="300" autocomplete="off" placeholder="Not covered by the options? Type what it is (optional). Enter with no option chosen saves it as \u201cOther\u201d." value="'+esc(notes[q.id]||"")+'">'+
+   '<div class="nav"><button id="back">&larr; Back</button><button id="skip">Skip (S)</button><button id="fin">Finish now</button>'+
+   '<span class="hint">Keys: A B C D (or 1-4) \u00b7 S skip \u00b7 &larr; back \u00b7 Esc leaves the note box</span></div>';
+  const nb=$("#note");
+  nb.oninput=()=>{const t=nb.value.trim(); if(t)notes[q.id]=t; else delete notes[q.id]; save()};
+  nb.onkeydown=e=>{
+    if(e.key==="Escape"){nb.blur()}
+    else if(e.key==="Enter"){e.preventDefault(); const t=nb.value.trim();
+      if(!(q.id in ans)){ if(t){choose("other")} } else {i++;render()}}
+  };
   $("#im").onerror=function(){this.replaceWith(Object.assign(document.createElement("div"),{className:"err",textContent:"Image not found. Open this page from the library\u2019s _database folder."}))};
   main.querySelectorAll(".opt").forEach(b=>b.onclick=()=>choose(b.dataset.k));
   $("#back").onclick=back; $("#skip").onclick=()=>choose("skip"); $("#fin").onclick=()=>{i=Q.length;render()};
@@ -116,7 +132,7 @@ function finish(){
   main.innerHTML='<div class="done"><h2 style="margin-top:0">Done</h2>'+tables+
    '<div class="nav" style="margin-top:0"><button class="primary" id="dl">Download results.json</button><button id="cp">Copy to clipboard</button><button id="rv">Review answers</button><button id="rs">Start over</button></div>'+
    '<p class="hint" style="margin:12px 0 0">Save the file into this _database folder (or tell Claude where it went).</p></div>';
-  const payload=()=>JSON.stringify({quiz:QUIZ,exported:new Date().toISOString(),answers:Q.filter(q=>q.id in ans).map(q=>({path:q.id,section:q.sec,choice:ans[q.id],label:ans[q.id]==="skip"?null:labelOf(q,ans[q.id])}))},null,1);
+  const payload=()=>JSON.stringify({quiz:QUIZ,exported:new Date().toISOString(),answers:Q.filter(q=>q.id in ans||notes[q.id]).map(q=>({path:q.id,section:q.sec,choice:ans[q.id]||"skip",label:(ans[q.id]&&ans[q.id]!=="skip")?labelOf(q,ans[q.id]):null,note:notes[q.id]||""}))},null,1);
   $("#dl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([payload()],{type:"application/json"}));a.download=QUIZ+"_results.json";a.click()};
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(payload());$("#cp").textContent="Copied"}catch(e){$("#cp").textContent="Copy failed - use Download"}};
   $("#rv").onclick=()=>{i=0;render()};
@@ -124,6 +140,7 @@ function finish(){
 }
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||i>=Q.length)return;
+  if(e.target&&e.target.tagName==="INPUT")return; // typing a note
   const k=e.key.toLowerCase(), q=Q[i], idx="abcd".indexOf(k), n="1234".indexOf(k), pick=idx>=0?idx:n;
   if(pick>=0){if(q.opts[pick])choose(q.opts[pick].k)}
   else if(k==="s")choose("skip"); else if(k==="arrowleft"||k==="backspace"){e.preventDefault();back()}
@@ -137,10 +154,12 @@ def src_of(rel):
     return "../" + quote(rel, safe="/")
 
 
-def write_page(root, qid, title, questions, key, out=None):
+def write_page(root, qid, title, questions, key, out=None, force=False):
     html = (PAGE.replace("__TITLE__", title).replace("__QID__", qid)
             .replace("__QUESTIONS__", json.dumps(questions, ensure_ascii=False).replace("</", "<\\/")))
     out = Path(out) if out else Path(root) / L.DB_DIR / f"{qid}.html"
+    if out.exists() and not force:
+        sys.exit(f"{out} already exists (it may hold a finished quiz and its answer key). Use --force to overwrite.")
     out.write_text(html, encoding="utf-8")
     L.save_json(out.with_suffix(".key.json"), key)  # private answer key, not shown on the page
     print(f"{len(questions)} questions -> {out}")
@@ -247,12 +266,60 @@ def suite_extras(root, paths, emb, e, rng, n_recall=24, n_type=18, n_style=18):
     return qs, key
 
 
+SPIRAL_SECTIONS = {None, "Spiral recall", "Spiral calibration", "Spiral scorer test"}
+
+
+def collect_spiral_labels(root):
+    """{path: letter} from every finished spiral quiz in _database (A-D only)."""
+    out = {}
+    for f in sorted((Path(root) / L.DB_DIR).glob("*_results.json")):
+        for a in L.load_json(f, {}).get("answers", []):
+            if a.get("section") in SPIRAL_SECTIONS and a.get("choice") in ("A", "B", "C", "D"):
+                out[a["path"]] = a["choice"]
+    return out
+
+
+def fit_scorer(emb, idx, labels, lam=1.0):
+    """Ridge scorer on CLIP embeddings: relevant = A/B/C. Returns scores for every image."""
+    ps = list(labels)
+    X = np.stack([emb[idx[p]] for p in ps])
+    y = np.array([labels[p] in "ABC" for p in ps], float)
+    mu = X.mean(0)
+    A = X - mu
+    w = np.linalg.solve(A.T @ A + lam * np.eye(A.shape[1]), A.T @ (y - y.mean()))
+    return (emb - mu) @ w, len(ps), int(y.sum())
+
+
+def suite_scorer(root, paths, emb, e, rng, bands=((0, 50, 20), (50, 150, 12), (150, 400, 8))):
+    labels = collect_spiral_labels(root)
+    idx = {p: i for i, p in enumerate(paths)}
+    labels = {p: c for p, c in labels.items() if p in idx}
+    score, n, npos = fit_scorer(emb, idx, labels)
+    print(f"scorer trained on {n} labels ({npos} relevant)")
+    clip = emb @ e.query("spiral")
+    clip_rank = {paths[i]: r for r, i in enumerate(np.argsort(-clip))}
+    order = [i for i in np.argsort(-score) if paths[i] not in labels]
+    qs, key = [], {}
+    chosen = []
+    for lo, hi, k in bands:
+        for r in rng.sample(range(lo, hi), k):
+            chosen.append((order[r], r, f"{lo}-{hi}"))
+    rng.shuffle(chosen)
+    for i, r, band in chosen:
+        p = paths[i]
+        qs.append({"id": p, "src": src_of(p), "sec": "Spiral scorer test", "q": SPIRAL_Q, "opts": SPIRAL_OPTS})
+        key[p] = {"scorer_rank_unseen": int(r), "band": band, "scorer_score": float(score[i]),
+                  "clip_rank": int(clip_rank[p]), "trained_on": n}
+    return qs, key
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description="Build a blind calibration quiz page.")
     ap.add_argument("root")
-    ap.add_argument("--suite", choices=["spiral", "extras"], default="spiral")
+    ap.add_argument("--suite", choices=["spiral", "extras", "scorer"], default="spiral")
+    ap.add_argument("--force", action="store_true", help="overwrite an existing quiz page and key")
     ap.add_argument("--query", default="spiral", help="(spiral suite) concept to calibrate")
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--out", help="output html")
@@ -264,10 +331,13 @@ def main():
     rng = random.Random(a.seed)
     if a.suite == "spiral":
         qs, key = suite_spiral(root, paths, emb, e, rng, a.query)
-        write_page(root, f"{a.query}_quiz", f"Calibration quiz: {a.query}", qs, key, a.out)
-    else:
+        write_page(root, f"{a.query}_quiz", f"Calibration quiz: {a.query}", qs, key, a.out, a.force)
+    elif a.suite == "extras":
         qs, key = suite_extras(root, paths, emb, e, rng)
-        write_page(root, "extras_quiz", "Calibration quiz 2: spirals, type, style", qs, key, a.out)
+        write_page(root, "extras_quiz", "Calibration quiz 2: spirals, type, style", qs, key, a.out, a.force)
+    else:
+        qs, key = suite_scorer(root, paths, emb, e, rng)
+        write_page(root, "scorer_quiz", "Calibration quiz 3: does the trained scorer help?", qs, key, a.out, a.force)
 
 
 if __name__ == "__main__":
