@@ -274,6 +274,10 @@ def cmd_hashtags(a):
     embedder = L.Embedder(a.model, a.pretrained)
     e = emb.astype(np.float32)
     out = {p: {} for p in paths}
+    # learned tags (train_probe.py) replace CLIP's zero-shot guess for the facets it beat it on;
+    # the user's own labels override everything for the images they labelled
+    probe = L.load_json(L.index_dir(root) / "probe.json", {})
+    user = L.load_json(L.index_dir(root) / "user_labels.json", {})
     for facet, g in cfg["facets"].items():
         labels, prob = facet_probs(embedder, e, g)
         mx, ratio = g.get("max", 2), g.get("second_ratio", 0.5)
@@ -282,13 +286,24 @@ def cmd_hashtags(a):
             order = np.argsort(-prob[i])[:mx]
             keep = [order[0]] + [j for j in order[1:] if prob[i, j] >= ratio * prob[i, order[0]]]
             tags = [[labels[j], round(float(prob[i, j]), 3), "c"] for j in keep]
+            if facet in probe.get(p, {}):
+                tags = [list(t) for t in probe[p][facet]]
             top = p.split("/", 1)[0] if "/" in p else None
             fh = [l for l in hints.get(top, {}).get(facet, []) if l in labels]
             if fh:  # folder name is ground truth; CLIP only fills what is left
                 rest = [t for t in tags if t[0] not in fh]
                 tags = [[l, 1.0, "f"] for l in fh] + rest
                 tags = tags[: max(mx, len(fh))]
+            mine = user.get(p, {}).get(facet)
+            if mine:  # your own label is the truth ("none" = you said it has none)
+                tags = [[lb, 1.0, "u"] for lb in mine if lb != "none"]
             out[p][facet] = tags
+    for p in paths:  # shapes are not a CLIP facet; they only come from you or the learned probe
+        sh = user.get(p, {}).get("shape")
+        if sh:
+            out[p]["shape"] = [[lb, 1.0, "u"] for lb in sh if lb != "none"]
+        elif "shape" in probe.get(p, {}):
+            out[p]["shape"] = [list(t) for t in probe[p]["shape"]]
     save_json_retry(L.index_dir(root) / HASHTAGS_OUT, out)
     for facet in cfg["facets"]:
         cnt = {}
@@ -354,7 +369,9 @@ def cmd_build(a):
         h = dict(hts.get(p, {}))
         # shapes come from the threshold-based motif concepts (forced choice was
         # wrong too often for shapes), so an image may honestly have none
-        h["shape"] = [[names[ci][1], 1.0, "z"] for ci in r["k"] if names[ci][0] == "motif"]
+        # (a facet the learned probe or the user covered wins over the concepts)
+        if "shape" not in h:
+            h["shape"] = [[names[ci][1], 1.0, "z"] for ci in r["k"] if names[ci][0] == "motif"]
         r["h"] = h
         ds = desc.get(p)
         if ds:

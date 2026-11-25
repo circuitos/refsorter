@@ -225,7 +225,7 @@ function show(i){
   const name=r.p.split('/').pop();
   let h='<img class="big" src="'+src(r.p)+'" alt="">'+'<h2>'+esc(name)+'</h2><div class="hint">'+(r.w?r.w+' × '+r.h+' px • ':'')+esc(r.f.join(' / ')||'(library root)')+'</div>';
   h+='<div class="acts"><button id="star">'+(saved.has(r.p)?'★ Saved':'☆ Save')+'</button><button id="copy">Copy path</button><a class="btn" target="_blank" href="'+src(r.p)+'">Open original</a><button id="close">Close</button></div>';
-  if(r.h){h+='<div class="row"><div class="k">Hashtags</div><div class="chips">'+HF.map(([f])=>(r.h[f]||[]).map(t=>'<span class="chip'+(filters.hash.has(f+'|'+t[0])?' on':'')+'" data-h="'+esc(f+'|'+t[0])+'" style="'+(t[2]==='c'&&t[1]<0.35?'opacity:.6;border-style:dashed':'')+'" title="'+(t[2]==='f'?'from the folder name':'guessed by CLIP, '+Math.round(t[1]*100)+'%')+'">#'+esc(label(t[0]))+'</span>').join('')).join('')+r.c.map(c=>'<span class="chip" data-c="'+c+'">#'+c+'</span>').join('')+'</div></div>';}
+  if(r.h){h+='<div class="row"><div class="k">Hashtags</div><div class="chips">'+HF.map(([f])=>(r.h[f]||[]).map(t=>'<span class="chip'+(filters.hash.has(f+'|'+t[0])?' on':'')+'" data-h="'+esc(f+'|'+t[0])+'" style="'+((t[2]==='c'||t[2]==='p')&&t[1]<0.35?'opacity:.6;border-style:dashed':'')+'" title="'+(t[2]==='f'?'from the folder name':t[2]==='u'?'labelled by you':t[2]==='p'?'learned from your labels, '+Math.round(t[1]*100)+'%':'guessed by CLIP, '+Math.round(t[1]*100)+'%')+'">#'+esc(label(t[0]))+'</span>').join('')).join('')+r.c.map(c=>'<span class="chip" data-c="'+c+'">#'+c+'</span>').join('')+'</div></div>';}
   const d=r.d;
   if(d){
     h+='<div class="row"><div class="k">Description (local vision model)</div>'+esc(d.subject||'')+'</div>';

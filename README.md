@@ -28,7 +28,7 @@ painter-centred catalogue does not fit.
 (`--no-recurse` limits it to the files directly in the folder). `search` writes
 a thumbnail page to `_database\search_<query>.html`; combine `--avoid`, `--like`,
 `--folder` and `--tag`. `tag` assigns keywords from `design_vocab.json` (edit it
-freely) and writes `_database\clip_index	ags.csv`.
+freely) and writes `_database\clip_index\tags.csv`.
 
 ### Design wiki (browse and search the folder)
 
@@ -47,7 +47,26 @@ also understands free text through CLIP ("green sci-fi interface with dials").
 
 Opened by double-click the page still works (word search over tags, folders and any
 `local_describe.py` descriptions); smart search needs `serve`. Thumbnails go to
-`_database	humbs`.
+`_database\thumbs`.
+
+#### Teaching it your taste (labelling board)
+
+Zero-shot CLIP gets medium and style right about 40-50% of the time. To do better,
+label a few hundred images yourself and let a classifier learn from them:
+
+```powershell
+.\.venv\Scripts\python.exe make_board.py "D:\Dropbox\! REF\Design"            # board_1.html, 150 images (~10-15 min)
+# open _databaseoard_1.html, tick labels, "Export results", save into _database
+.\.venv\Scripts\python.exe train_probe.py "D:\Dropbox\! REF\Design" --rebuild # learn, then hashtags + wiki
+.\.venv\Scripts\python.exe make_board.py "D:\Dropbox\! REF\Design" --strategy uncertain   # next board
+```
+
+The board is keyboard-driven (type part of a label, Enter ticks it; Enter on an empty
+box saves and moves on; Shift+Enter skips; Alt+P repeats the last answer; Alt+K stars a
+keeper) and lets you add your own labels. `train_probe.py` starts from CLIP's text weights,
+moves away from them only as far as cross-validation justifies, and applies a facet only
+if it beats zero-shot on held-out images. Your own labels always override the model.
+In the wiki, tags show their source on hover: folder name, labelled by you, learned, or CLIP guess.
 
 ## What it produces
 
