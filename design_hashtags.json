@@ -3,9 +3,9 @@
  "facets": {
   "medium": {
    "max": 2,
-   "second_ratio": 0.5,
+   "second_ratio": 0.15,
    "debias": false,
-   "temp": 1.0,
+   "temp": 4.0,
    "labels": {
     "illustration": [
      "an illustration",
@@ -72,8 +72,8 @@
      "a book cover with title and author"
     ],
     "album-cover": [
-     "a music album cover",
-     "a record sleeve"
+     "a music album cover with a title and artist name",
+     "a record sleeve or vinyl cover"
     ],
     "card": [
      "a trading or playing card design",
@@ -110,94 +110,34 @@
     "ornament": [
      "a decorative ornament or border",
      "ornamental flourishes and frames"
-    ]
-   }
-  },
-  "shape": {
-   "max": 2,
-   "second_ratio": 0.6,
-   "debias": true,
-   "temp": 1.0,
-   "labels": {
-    "circles": [
-     "big circles",
-     "round shapes and discs"
     ],
-    "rings": [
-     "concentric rings",
-     "circles inside circles"
+    "wordmark": [
+     "a wordmark or logotype",
+     "a company name set in custom lettering as a logo"
     ],
-    "spiral-swirl": [
-     "a spiral or swirl",
-     "flowing curves winding around a center"
+    "magazine-cover": [
+     "a magazine cover",
+     "a magazine cover with a masthead and cover lines"
     ],
-    "radial": [
-     "radiating lines from a center",
-     "a sunburst of rays"
+    "series-multi": [
+     "a series of several posters, covers or pages shown together",
+     "four or more panels of the same design system"
     ],
-    "lines-stripes": [
-     "parallel lines and stripes",
-     "dense bands of lines"
+    "architecture-photo": [
+     "a photograph of a building or exterior sign",
+     "an architectural photo of a facade with signage"
     ],
-    "grid": [
-     "a grid of cells",
-     "a matrix of squares or dots in rows and columns"
-    ],
-    "dots": [
-     "many small dots",
-     "halftone dots or scattered particles"
-    ],
-    "waves-curves": [
-     "wavy flowing curves",
-     "undulating organic lines"
-    ],
-    "blocks": [
-     "bold rectangular blocks",
-     "flat rectangles and panels"
-    ],
-    "triangles-angles": [
-     "sharp triangles and angles",
-     "diagonal angular shapes"
-    ],
-    "organic-blobs": [
-     "soft organic blob shapes",
-     "rounded amoeba-like forms"
-    ],
-    "geometric-mix": [
-     "overlapping geometric shapes",
-     "a composition of circles, squares and triangles"
-    ],
-    "arrows-lines-diagram": [
-     "thin lines, arrows and nodes",
-     "a network or technical diagram"
-    ],
-    "figure": [
-     "a human figure or face",
-     "a person as the main shape"
-    ],
-    "text-blocks": [
-     "large blocks of text",
-     "letters forming the main shape"
-    ],
-    "symmetry-mandala": [
-     "a symmetric mandala or kaleidoscope",
-     "radial symmetry"
-    ],
-    "perspective-3d": [
-     "3D depth and perspective",
-     "an object seen in perspective"
-    ],
-    "cluttered": [
-     "a busy cluttered composition",
-     "many small elements everywhere"
+    "isometric-diorama": [
+     "an isometric diorama illustration",
+     "a cutaway isometric landscape made of small cubes"
     ]
    }
   },
   "style": {
    "max": 2,
-   "second_ratio": 0.6,
+   "second_ratio": 0.15,
    "debias": true,
-   "temp": 1.0,
+   "temp": 4.0,
    "labels": {
     "brutalist": [
      "brutalist graphic design",
@@ -236,8 +176,8 @@
      "memphis and eighties geometric pop"
     ],
     "retro-90s": [
-     "1990s graphic design",
-     "early digital nineties aesthetic"
+     "1990s and early 2000s graphic design",
+     "90s to 00s collage and digital aesthetic"
     ],
     "y2k": [
      "y2k early 2000s futuristic aesthetic",
@@ -342,6 +282,22 @@
     "retro-vintage": [
      "retro vintage graphic design",
      "an old fashioned vintage print or badge"
+    ],
+    "naive-minimal": [
+     "naive childlike minimalist graphics with simple flat colours",
+     "simple playful shapes in a limited colour palette"
+    ],
+    "isometric": [
+     "isometric illustration",
+     "isometric diorama style"
+    ],
+    "experimental-type": [
+     "experimental typography",
+     "distorted or oversized grotesk lettering used expressively"
+    ],
+    "mixed-media-collage": [
+     "a mixed media collage",
+     "photo cutouts combined with graphic shapes and texture"
     ]
    }
   }

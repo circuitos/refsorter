@@ -351,8 +351,11 @@ def cmd_build(a):
              "k": [concept_ids[(g, lb)] for g, lb, _ in con.get(p, [])],
              "c": v.get("c", []), "sw": v.get("sw", []), "tone": v.get("tone", []),
              "n": nb[i].tolist()}
-        if p in hts:
-            r["h"] = hts[p]
+        h = dict(hts.get(p, {}))
+        # shapes come from the threshold-based motif concepts (forced choice was
+        # wrong too often for shapes), so an image may honestly have none
+        h["shape"] = [[names[ci][1], 1.0, "z"] for ci in r["k"] if names[ci][0] == "motif"]
+        r["h"] = h
         ds = desc.get(p)
         if ds:
             r["d"] = {k: ds.get(k) for k in ("type", "subject", "keywords", "visible_text",

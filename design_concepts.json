@@ -387,6 +387,14 @@
     "frame-border": [
      "a decorative frame or border",
      "a thick border around the image"
+    ],
+    "star": [
+     "a star shape",
+     "a five pointed star"
+    ],
+    "halftone-dots": [
+     "halftone dots",
+     "a field of dots varying in size"
     ]
    },
    "max": 2
