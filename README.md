@@ -391,3 +391,7 @@ These are deliberate. Changes should not break them.
 - `max_tokens: 700` and the 60-word caps in the prompt are cost controls.
 - Paths with `! `, spaces, and backslashes are normal here. Test with them.
 - User data (catalogues, state, images) is never committed to this repo.
+
+## Recovery
+
+If the original computer is lost, [RECOVERY.md](RECOVERY.md) lists what is not in Git and how to get it back.
