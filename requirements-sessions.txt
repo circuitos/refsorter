@@ -1,0 +1,3 @@
+# Python 3.10+; no model API SDK or API key needed.
+pillow>=10
+playwright>=1.51,<2
