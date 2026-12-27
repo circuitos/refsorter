@@ -32,3 +32,6 @@ __pycache__/
 
 # Local virtual environments.
 .venv/
+
+# Generated site (GitHub Pages)
+_site/

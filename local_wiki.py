@@ -362,7 +362,7 @@ def cmd_build(a):
     recs = []
     for i, p in enumerate(paths):
         v = vis.get(p, {})
-        r = {"p": p, "t": v.get("t", ""), "w": v.get("w", 0), "h": v.get("h", 0),
+        r = {"p": p, "t": v.get("t", ""), "w": v.get("w", 0), "hh": v.get("h", 0),
              "k": [concept_ids[(g, lb)] for g, lb, _ in con.get(p, [])],
              "c": v.get("c", []), "sw": v.get("sw", []), "tone": v.get("tone", []),
              "n": nb[i].tolist()}

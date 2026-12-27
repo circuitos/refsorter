@@ -392,6 +392,16 @@ These are deliberate. Changes should not break them.
 - Paths with `! `, spaces, and backslashes are normal here. Test with them.
 - User data (catalogues, state, images) is never committed to this repo.
 
+## Online demo
+
+Every push rebuilds <https://circuitos.github.io/refsorter/>, with one copy per
+branch under `/previews/`. `demo/build_demo.py` draws 60 abstract images and runs
+the real `prepare` and `build` steps on them, so changes to the wiki can be seen
+without an image library. Tags and matches are set by the script because the
+CLIP model does not run there. Never add real reference images to the demo: the
+page is public. Local check: `python demo/build_demo.py _site` (needs numpy and
+Pillow).
+
 ## Recovery
 
 If the original computer is lost, [RECOVERY.md](RECOVERY.md) lists what is not in Git and how to get it back.
